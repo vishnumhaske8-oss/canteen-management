@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Canteen Management System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      color: #222;
+    }
+
+    header {
+      background-color: #173f5f;
+      color: white;
+      text-align: center;
+      padding: 22px 10px;
+    }
+
+    header h1 {
+      margin-bottom: 8px;
+    }
+
+    nav {
+      background-color: #20639b;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 5px;
+    }
+
+    nav a:hover {
+      background-color: #173f5f;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1100px;
+      margin: 25px auto;
+    }
+
+    .welcome {
+      background-color: white;
+      text-align: center;
+      padding: 30px 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #00000018;
+    }
+
+    .welcome h2 {
+      color: #173f5f;
+      margin-bottom: 12px;
+    }
+
+    button {
+      background-color: #ed553b;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      margin: 8px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background-color: #c9432d;
+    }
+
+    .section-title {
+      color: #173f5f;
+      margin: 25px 0 15px;
+      text-align: center;
+    }
+
+    .categories {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .categories button {
+      background-color: #20639b;
+    }
+
+    .categories button:hover {
+      background-color: #173f5f;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .food-card {
+      background-color: white;
+      padding: 18px;
+      text-align: center;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #00000018;
+    }
+
+    .food-card .food-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .food-card h3 {
+      color: #173f5f;
+      margin-bottom: 8px;
+    }
+
+    .food-card p {
+      margin: 6px 0;
+    }
+
+    .cart, .checkout, .confirmation {
+      background-color: white;
+      padding: 22px;
+      margin-top: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #00000018;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .cart-item button {
+      padding: 5px 10px;
+      margin: 2px;
+    }
+
+    .total {
+      text-align: right;
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      margin: 8px 0 14px;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .success {
+      color: green;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    footer {
+      background-color: #173f5f;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 35px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: 94%;
+      }
+
+      .cart-item {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      nav, button {
+        display: none;
+      }
+
+      .container {
+        width: 100%;
+      }
+
+      .food-card, .cart, .checkout, .welcome {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Smart Canteen Management System</h1>
+    <p>Order Food Easily and Save Your Time</p>
+  </header>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#menu">Food Menu</a>
+    <a href="#cart">My Cart</a>
+    <a href="#checkout">Checkout</a>
+  </nav>
+
+  <div class="container">
+
+    <section class="welcome" id="home">
+      <h2>Welcome to Smart Canteen</h2>
+      <p>Select your favourite food, add it to your cart and place your order.</p>
+      <button onclick="showMenu()">Explore Menu</button>
+      <button onclick="showCart()">View My Cart</button>
+    </section>
+
+    <section id="menu">
+      <h2 class="section-title">Our Food Menu</h2>
+
+      <div class="categories">
+        <button onclick="filterMenu('all')">All</button>
+        <button onclick="filterMenu('snacks')">Snacks</button>
+        <button onclick="filterMenu('meals')">Meals</button>
+        <button onclick="filterMenu('drinks')">Drinks</button>
+      </div>
+
+      <div class="menu-grid" id="menuItems"></div>
+    </section>
+
+    <section class="cart" id="cart">
+      <h2 class="section-title">My Cart</h2>
+      <div id="cartItems">Your cart is empty.</div>
+      <div class="total" id="cartTotal">Total: ₹0</div>
+      <div style="text-align:center;">
+        <button onclick="clearCart()">Clear Cart</button>
+        <button onclick="goToCheckout()">Proceed to Checkout</button>
+      </div>
+    </section>
+
+    <section class="checkout hidden" id="checkout">
+      <h2 class="section-title">Student Details</h2>
+      <form id="orderForm">
+        <label for="studentName">Student Name:</label>
+        <input type="text" id="studentName" placeholder="Enter your name" required>
+
+        <label for="rollNumber">Roll Number:</label>
+        <input type="text" id="rollNumber" placeholder="Enter your roll number" required>
+
+        <label for="branch">Class / Branch:</label>
+        <select id="branch" required>
+          <option value="">Select your branch</option>
+          <option value="CSE">CSE</option>
+          <option value="ENTC">ENTC</option>
+          <option value="Mechanical">Mechanical</option>
+          <option value="Civil">Civil</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <button type="submit">Confirm Order</button>
+      </form>
+    </section>
+
+    <section class="confirmation hidden" id="confirmation">
+      <h2 class="success">Order Placed Successfully!</h2>
+      <p id="orderMessage"></p>
+      <div style="text-align:center;">
+        <button onclick="newOrder()">Place New Order</button>
+        <button onclick="window.print()">Print Order</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>Smart Canteen Management System | First Year Engineering Project</p>
+  </footer>
+
+  <script>
+    // Food items available in the canteen
+    const foodMenu = [
+      { id: 1, name: "Poha", price: 20, category: "snacks", icon: "🍲" },
+      { id: 2, name: "Samosa", price: 15, category: "snacks", icon: "🥟" },
+      { id: 3, name: "Veg Sandwich", price: 40, category: "snacks", icon: "🥪" },
+      { id: 4, name: "Burger", price: 50, category: "snacks", icon: "🍔" },
+      { id: 5, name: "Dosa", price: 50, category: "meals", icon: "🥞" },
+      { id: 6, name: "Veg Thali", price: 80, category: "meals", icon: "🍛" },
+      { id: 7, name: "Tea", price: 10, category: "drinks", icon: "☕" },
+      { id: 8, name: "Cold Coffee", price: 35, category: "drinks", icon: "🥤" }
+    ];
+
+    // Stores selected food items
+    let cart = [];
+
+    // Display food menu on the webpage
+    function displayMenu(items) {
+      const menuContainer = document.getElementById("menuItems");
+      menuContainer.innerHTML = "";
+
+      items.forEach(function(food) {
+        menuContainer.innerHTML += `
+          <div class="food-card">
+            <div class="food-icon">${food.icon}</div>
+            <h3>${food.name}</h3>
+            <p>Category: ${food.category}</p>
+            <p><strong>Price: ₹${food.price}</strong></p>
+            <button onclick="addToCart(${food.id})">Add to Cart</button>
+          </div>
+        `;
+      });
+    }
+
+    // Filter food items according to category
+    function filterMenu(category) {
+      if (category === "all") {
+        displayMenu(foodMenu);
+      } else {
+        const filteredItems = foodMenu.filter(function(food) {
+          return food.category === category;
+        });
+        displayMenu(filteredItems);
+      }
+    }
+
+    // Add selected food item to cart
+    function addToCart(foodId) {
+      const selectedFood = foodMenu.find(function(food) {
+        return food.id === foodId;
+      });
+
+      const existingItem = cart.find(function(item) {
+        return item.id === foodId;
+      });
+
+      if (existingItem) {
+        existingItem.quantity++;
+      } else {
+        cart.push({
+          id: selectedFood.id,
+          name: selectedFood.name,
+          price: selectedFood.price,
+          quantity: 1
+        });
+      }
+
+      updateCart();
+      alert(selectedFood.name + " added to cart!");
+    }
+
+    // Increase or decrease item quantity
+    function changeQuantity(foodId, change) {
+      const item = cart.find(function(food) {
+        return food.id === foodId;
+      });
+
+      if (item) {
+        item.quantity += change;
+
+        if (item.quantity <= 0) {
+          cart = cart.filter(function(food) {
+            return food.id !== foodId;
+          });
+        }
+      }
+
+      updateCart();
+    }
+
+    // Update cart items and total amount
+    function updateCart() {
+      const cartContainer = document.getElementById("cartItems");
+      const cartTotal = document.getElementById("cartTotal");
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = "Your cart is empty.";
+        cartTotal.innerHTML = "Total: ₹0";
+        return;
+      }
+
+      let total = 0;
+      let output = "";
+
+      cart.forEach(function(item) {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+
+        output += `
+          <div class="cart-item">
+            <span>${item.name} - ₹${item.price} × ${item.quantity}
+              = ₹${itemTotal}</span>
+            <span>
+              <button onclick="changeQuantity(${item.id}, -1)">−</button>
+              <button onclick="changeQuantity(${item.id}, 1)">+</button>
+            </span>
+          </div>
+        `;
+      });
+
+      cartContainer.innerHTML = output;
+      cartTotal.innerHTML = "Total: ₹" + total;
+    }
+
+    // Remove all items from cart
+    function clearCart() {
+      cart = [];
+      updateCart();
+    }
+
+    // Navigate to menu section
+    function showMenu() {
+      document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Navigate to cart section
+    function showCart() {
+      document.getElementById("cart").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Open checkout form
+    function goToCheckout() {
+      if (cart.length === 0) {
+        alert("Please add at least one food item to your cart.");
+        return;
+      }
+
+      document.getElementById("checkout").classList.remove("hidden");
+      document.getElementById("checkout").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Confirm order after checking student details
+    document.getElementById("orderForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      if (cart.length === 0) {
+        alert("Your cart is empty.");
+        return;
+      }
+
+      const studentName = document.getElementById("studentName").value;
+      const rollNumber = document.getElementById("rollNumber").value;
+      const branch = document.getElementById("branch").value;
+      const orderId = "SC" + Math.floor(1000 + Math.random() * 9000);
+
+      let total = 0;
+      cart.forEach(function(item) {
+        total += item.price * item.quantity;
+      });
+
+      document.getElementById("orderMessage").innerHTML =
+        "Thank you, " + studentName + "!<br>" +
+        "Roll Number: " + rollNumber + "<br>" +
+        "Branch: " + branch + "<br>" +
+        "Order ID: " + orderId + "<br>" +
+        "Total Amount: ₹" + total;
+
+      document.getElementById("checkout").classList.add("hidden");
+      document.getElementById("confirmation").classList.remove("hidden");
+      document.getElementById("confirmation").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Start a fresh order
+    function newOrder() {
+      cart = [];
+      updateCart();
+      document.getElementById("orderForm").reset();
+      document.getElementById("confirmation").classList.add("hidden");
+      document.getElementById("checkout").classList.add("hidden");
+      document.getElementById("home").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Show all food items when page loads
+    displayMenu(foodMenu);
+  </script>
+
+</body>
+</html>
